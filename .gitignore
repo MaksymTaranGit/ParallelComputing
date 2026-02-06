@@ -1,0 +1,28 @@
+# Visual Studio
+.vs/
+Debug/
+Release/
+x64/
+x86/
+*.sln
+*.vcxproj
+*.user
+*.filters
+*.db
+*.opendb
+
+# C++
+*.exe
+*.o
+*.obj
+*.out
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+#System
+.DS_Store
+Thumbs.db
