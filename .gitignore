@@ -22,6 +22,9 @@ __pycache__/
 *.py[cod]
 venv/
 .venv/
+.idea/
+*.iws
+out/
 
 #System
 .DS_Store
