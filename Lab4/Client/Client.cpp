@@ -1,6 +1,7 @@
 ﻿#include <iostream>
 #include <vector>
 #include <thread>
+#include <chrono>
 #include <winsock2.h>
 #include <ws2tcpip.h>
 
@@ -19,7 +20,7 @@ const uint8_t RES_RESULT = 0x85;
 const uint8_t RES_ERROR = 0xFF;
 
 
-uint32_t N = 5;
+uint32_t N = 10000;
 uint32_t NUM_THREADS = 4;
 
 #pragma pack(push, 1)
@@ -111,11 +112,14 @@ int main() {
     std::vector<long long> testMatrix = generateRandomMatrix(N);
 
     std::cout << "[CLIENT] Sending matrix..." << std::endl;
+    auto send_start = std::chrono::high_resolution_clock::now();
     sendMatrixData(connSocket, N, NUM_THREADS, testMatrix);
 
     if (recvAll(connSocket, (char*)&header, sizeof(header))) {
         if (header.tag == RES_DATA_RECEIVED) {
-            std::cout << "[SERVER] RES_DATA_RECEIVED" << std::endl;
+            auto send_end = std::chrono::high_resolution_clock::now();
+            auto send_duration = std::chrono::duration_cast<std::chrono::milliseconds>(send_end - send_start);
+            std::cout << "[SERVER] RES_DATA_RECEIVED. Transfer to server took: " << send_duration.count() << " ms" << std::endl;
         }
     }
 
@@ -147,12 +151,16 @@ int main() {
             std::cout << "[SERVER] RES_IN_PROGRESS. Still working..." << std::endl;
         }
         else if (header.tag == RES_RESULT) {
-            std::cout << "[SERVER] RES_RESULT. Data was received successfully!" << std::endl;
+            auto recv_start = std::chrono::high_resolution_clock::now();
+            //std::cout << "[SERVER] RES_RESULT. Data was received successfully!" << std::endl;
 
             uint32_t payloadSize = ntohl(header.length);
             std::vector<long long> resultMatrix(N * N);
 
             if (recvAll(connSocket, (char*)resultMatrix.data(), payloadSize)) {
+                auto recv_end = std::chrono::high_resolution_clock::now();
+                auto recv_duration = std::chrono::duration_cast<std::chrono::milliseconds>(recv_end - recv_start);
+                std::cout << "[SERVER] RES_RESULT. Transfer from server took: " << recv_duration.count() << " ms" << std::endl;
                 if (N <= 10) {
                     for (uint32_t i = 0; i < N; ++i) {
                         for (uint32_t j = 0; j < N; ++j) {

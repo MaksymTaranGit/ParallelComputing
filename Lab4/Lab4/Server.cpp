@@ -1,6 +1,7 @@
 ﻿#include <iostream>
 #include <vector>
 #include <thread>
+#include <chrono>
 #include <winsock2.h>
 #include <ws2tcpip.h>
 
@@ -157,11 +158,14 @@ void clientHandler(SOCKET clientSocket) {
                     std::cout << "[THREAD] Task Processing Thread started for client " << clientId << std::endl;
 
                     std::this_thread::sleep_for(std::chrono::seconds(5)); /////TEST SLEEP
+                    auto start_time = std::chrono::high_resolution_clock::now();
                     solveParallel(matrix, N, numThreads);
+                    auto end_time = std::chrono::high_resolution_clock::now();
+                    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - start_time);
 
                     isProcessing = false;
                     isReady = true;
-                    std::cout << "[THREAD] Task completed for client " << clientId << std::endl;
+                    std::cout << "[THREAD] Task completed for client " << clientId <<". Execution time : " << duration.count() << " ms" << std::endl;
                     }).detach();
 
                 header.tag = RES_STARTED; 
